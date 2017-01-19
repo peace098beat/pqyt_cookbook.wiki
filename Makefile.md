@@ -1,3 +1,16 @@
+# インストール(Windows)
+Windowsコマンドプロンプトではmakeコマンドを持ってないので公式サイトからインストール
+
+1.ダウンロード
+
+[Make for Windows GNU](http://gnuwin32.sourceforge.net/packages/make.htm)
+
+※ Complete package, except sources]をダウンロードしてインストール
+
+2. パスを通す
+ デフォルトではC:\Program Files\GnuWin32\bin
+
+# 基本形
 ```Makefile
 .PHONY: all clean clean-pyc test install
 
