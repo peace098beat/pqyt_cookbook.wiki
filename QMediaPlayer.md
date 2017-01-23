@@ -3,10 +3,10 @@
 http://r9y9.github.io/blog/2013/10/27/qt-mediaplayer-demo/
 
 ```python
+
 import os
 import sys
 
-from PyQt5.QtGui import *
 from PyQt5.QtCore import *
 from PyQt5.QtWidgets import *
 from PyQt5.QtMultimedia import *
@@ -15,13 +15,13 @@ from PyQt5.QtMultimediaWidgets import *
 Signal = pyqtSignal
 Slot = pyqtSlot
 
+__all__ = ["pVideoPlayer"]
 
-class PhononVideoPlayer(QWidget):
+
+class pVideoPlayer(QWidget):
     def __init__(self, url=None, parent=None):
         QWidget.__init__(self)
         self.setWindowTitle('Video Player')
-
-
 
         # Phonon Objects
         # ***************
@@ -34,12 +34,9 @@ class PhononVideoPlayer(QWidget):
         # Timer
         # *****
         self.timer = QTimer()
-        self.timer.setInterval(1000/30)
+        self.timer.setInterval(1000 / 30)
         self.timer.timeout.connect(self.tock)
         self.timer.start()
-        # self.mediaPlayer.setTickInterval(1 / 30 * 1000)  # [ms]
-        # self.mediaPlayer.tick.connect(self.tock)
-        # self.time = 0
 
         # UI 生成
         # ***************
@@ -57,20 +54,30 @@ class PhononVideoPlayer(QWidget):
         可視性を高めるため別に記述
         """
 
+
         # Ctrl UI
         self.btn_start = QPushButton('PLAY', self)
-        self.volume_slider = QSlider(Qt.Horizontal,self)
+        self.btn_start.clicked.connect(self._handle_BtnStart)
+
+
+        # Seek Bar
+        # =========
+        self.seek_slider = QSlider(Qt.Horizontal, self)
+        # Seek
+        self.mediaPlayer.positionChanged.connect(self.seek_slider.setValue)
+        self.mediaPlayer.durationChanged.connect(self.seek_slider.setMaximum)
+        self.seek_slider.sliderMoved.connect(self.mediaPlayer.setPosition)
+
+        # Volume Bar
+        # =========
+        self.volume_slider = QSlider(Qt.Horizontal, self)
         self.volume_slider.setRange(0, 100)
-        self.volume_slider.setSingleStep(1)
+        self.volume_slider.setValue(80)
+        self.mediaPlayer.setVolume(self.volume_slider.value())
+        # Signal Connect
+        self.volume_slider.sliderMoved.connect(self.mediaPlayer.setVolume)
+        self.mediaPlayer.volumeChanged.connect(self.volume_slider.setValue)
 
-        self.mediaPlayer.positionChanged.connect(self.volume_slider.setValue)
-        self.mediaPlayer.durationChanged.connect(self.volume_slider.setMaximum)
-
-        self.volume_slider.valueChanged.connect(self.mediaPlayer.setPosition)
-
-        # self.volume_slider.setAudioOutput(self.audio)
-        # self.seek_slider = Phonon.SeekSlider(self.media, self)
-        # self.seek_slider.setSingleStep(1 / 30 * 1000)  # [ms]
 
         # Status Label
         self.status_label = QLabel(self)
@@ -84,16 +91,11 @@ class PhononVideoPlayer(QWidget):
         layout.addWidget(self.btn_start, 1, 0)
         layout.addWidget(self.volume_slider, 1, 1)
         layout.addWidget(self.status_label, 1, 2)
-        # layout.setRowStretch(1, 1)
         # 三段目
-        # layout.addWidget(self.seek_slider, 2, 0, 1, 3)
+        layout.addWidget(self.seek_slider, 2, 0, 1, 3)
 
         # Signal
         self.mediaPlayer.stateChanged.connect(self._handle_StateChanged)
-        # self.mediaPlayer.finished.connect(self.restart)
-        self.btn_start.clicked.connect(self._handle_BtnStart)
-
-
 
     def _handle_StateChanged(self, newstate):
 
@@ -101,18 +103,17 @@ class PhononVideoPlayer(QWidget):
         ボタンの文字を変更している．
         """
 
-        if newstate == QMediaPlayer.PlayingState:
+        if (newstate == QMediaPlayer.PlayingState):
             self.btn_start.setText('PAUSE')
-        elif (newstate != QMediaPlayer.PausedState or newstate != QMediaPlayer.StoppedState):
+        elif (newstate != QMediaPlayer.PausedState):
             self.btn_start.setText('PLAY')
-
+        elif (newstate != QMediaPlayer.StoppedState):
+            self.btn_start.setText('PLAY')
 
     def _handle_BtnStart(self):
 
         """再生/停止を行うボタンのコールバック"""
-
         if self.mediaPlayer.state() == QMediaPlayer.PlayingState:
-            # self.media.stop()
             self.mediaPlayer.pause()
         else:
             self.mediaPlayer.play()
@@ -128,12 +129,17 @@ class PhononVideoPlayer(QWidget):
         contents = QMediaContent(url)
         self.mediaPlayer.setMedia(contents)
 
+    def currentTimeMS(self):
+        return self.mediaPlayer.position()
+
+    def currentTiemPersent(self):
+        return self.mediaPlayer.position() / self.mediaPlayer.duration()
 
     @Slot()
     def tock(self):
         """一定時間ごとに呼び出される"""
         self.time = self.mediaPlayer.position()
-        print(self.time)
+        # print(self.time)
         time = self.time
         time = time / 1000.
         h = int(time / 3600.)
@@ -143,13 +149,14 @@ class PhononVideoPlayer(QWidget):
 
     @Slot()
     def restart(self):
+        self.seek_slider.setValue(0)
         self.mediaPlayer.setPosition(0)
 
 
 def main():
-    VIDEO_PATH = "../data/EXP001_09.avi"
+    VIDEO_PATH = "./data/test.avi"
     app = QApplication(sys.argv)
-    window = PhononVideoPlayer(url=VIDEO_PATH)
+    window = pVideoPlayer(url=VIDEO_PATH)
     window.show()
     # It's exec_ because exec is a reserved word in Python
     sys.exit(app.exec_())
