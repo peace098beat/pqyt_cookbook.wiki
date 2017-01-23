@@ -2,6 +2,9 @@ Welcome to the pqyt_cookbook wiki!
 
 ## PyQt Documentation
 
+公式サンプルgithub
+https://github.com/baoboa/pyqt5/blob/master/examples/multimediawidgets/player.py
+
 Qt Documentation
 https://doc.qt.io/qt-5/qfiledialog.html
 
