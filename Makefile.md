@@ -35,7 +35,7 @@ install:
 
 
 # Batファイルで書く方法(Windows)
-``bat
+```bat
 @ECHO OFF
 
 
